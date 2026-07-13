@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>📺 المكتبة المفتوحة - محتوى للجميع</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- شاشة تسجيل الدخول -->
+    <section id="auth-screen" class="auth-screen" style="display:none;">
+        <div class="auth-container glass-effect">
+            <h1><i class="fas fa-play-circle"></i> المكتبة المفتوحة</h1>
+            <form id="login-form" class="auth-form">
+                <h2>تسجيل الدخول</h2>
+                <input type="text" id="login-username" placeholder="اسم المستخدم" required />
+                <input type="password" id="login-password" placeholder="كلمة السر" required />
+                <button type="submit">دخول</button>
+                <p class="auth-toggle">ليس لديك حساب؟ <a href="#" id="show-signup">إنشاء حساب جديد</a></p>
+                <div id="login-error" class="auth-error"></div>
+            </form>
+            <form id="signup-form" class="auth-form" style="display:none;">
+                <h2>إنشاء حساب جديد</h2>
+                <input type="text" id="signup-username" placeholder="اختر اسم مستخدم" required />
+                <input type="password" id="signup-password" placeholder="اختر كلمة سر" required />
+                <button type="submit">تسجيل</button>
+                <p class="auth-toggle">لديك حساب؟ <a href="#" id="show-login">تسجيل الدخول</a></p>
+                <div id="signup-error" class="auth-error"></div>
+            </form>
+        </div>
+    </section>
+
+    <!-- الشاشة الرئيسية -->
+    <section id="main-screen" class="main-screen">
+        <header class="navbar glass-effect">
+            <div class="navbar-brand"><i class="fas fa-play-circle"></i> المكتبة المفتوحة</div>
+            <div class="navbar-user">
+                <span id="current-user"></span>
+                <button id="login-btn" class="btn-login"><i class="fas fa-sign-in-alt"></i> دخول</button>
+                <button id="logout-btn" class="btn-logout" style="display:none;"><i class="fas fa-sign-out-alt"></i> خروج</button>
+            </div>
+        </header>
+
+        <div class="library-container">
+            <div class="search-bar">
+                <input type="text" id="search-input" placeholder="🔍 ابحث (عنوان، مؤلف، قائمة تشغيل...)..." />
+            </div>
+            
+            <div id="user-actions" class="actions" style="display:none;">
+                <button id="add-content-btn" class="btn-primary"><i class="fas fa-plus"></i> رفع محتوى</button>
+                <button id="my-contents-toggle" class="btn-secondary"><i class="fas fa-user"></i> محتواي</button>
+                <button id="create-playlist-btn" class="btn-secondary"><i class="fas fa-list"></i> إنشاء قائمة تشغيل</button>
+            </div>
+
+            <div class="public-tabs">
+                <button id="tab-all" class="tab-btn active"><i class="fas fa-layer-group"></i> كل المحتوى</button>
+                <button id="tab-videos" class="tab-btn"><i class="fas fa-video"></i> الفيديوهات</button>
+                <button id="tab-files" class="tab-btn"><i class="fas fa-file-pdf"></i> الملفات</button>
+            </div>
+            
+            <div id="content-area" class="content-area"></div>
+        </div>
+    </section>
+
+    <!-- مودال رفع محتوى -->
+    <div id="upload-modal" class="modal" style="display:none;">
+        <div class="modal-content glass-effect">
+            <span class="close-modal">&times;</span>
+            <h2><i class="fas fa-upload"></i> رفع محتوى جديد</h2>
+            <form id="upload-form">
+                <input type="text" id="content-title" placeholder="العنوان" required />
+                <input type="text" id="content-author" placeholder="المؤلف / المخرج" required />
+                <select id="content-type" required>
+                    <option value="">-- اختر النوع --</option>
+                    <option value="video">🎬 فيديو</option>
+                    <option value="pdf">📄 ملف PDF</option>
+                </select>
+                <input type="text" id="content-category" placeholder="التصنيف (أكشن، علمي، رواية...)" required />
+                <div class="file-input-wrapper">
+                    <label for="content-file" class="btn-file"><i class="fas fa-file"></i> اختيار الملف</label>
+                    <input type="file" id="content-file" accept=".pdf,.mp4,.webm,.avi,.mov,.mkv" required />
+                    <span id="file-name">لم يتم اختيار ملف</span>
+                </div>
+                <div id="thumbnail-upload" class="file-input-wrapper" style="display:none;">
+                    <label for="thumbnail-file" class="btn-file"><i class="fas fa-image"></i> اختيار صورة مصغرة</label>
+                    <input type="file" id="thumbnail-file" accept="image/*" />
+                    <span id="thumbnail-name">لم يتم اختيار صورة</span>
+                </div>
+                <div id="playlist-select" style="display:none;">
+                    <label for="playlist-select-dropdown">أضف إلى قائمة تشغيل:</label>
+                    <select id="playlist-select-dropdown">
+                        <option value="">-- بدون قائمة --</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">رفع المحتوى</button>
+                <div id="upload-error" class="auth-error"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- مودال إنشاء قائمة تشغيل -->
+    <div id="create-playlist-modal" class="modal" style="display:none;">
+        <div class="modal-content glass-effect">
+            <span class="close-modal">&times;</span>
+            <h2><i class="fas fa-plus-circle"></i> إنشاء قائمة تشغيل</h2>
+            <form id="create-playlist-form">
+                <input type="text" id="playlist-name" placeholder="اسم القائمة" required />
+                <textarea id="playlist-desc" placeholder="وصف القائمة (اختياري)" rows="3"></textarea>
+                <div class="file-input-wrapper">
+                    <label for="playlist-thumbnail-file" class="btn-file"><i class="fas fa-image"></i> اختيار صورة مصغرة للقائمة</label>
+                    <input type="file" id="playlist-thumbnail-file" accept="image/*" />
+                    <span id="playlist-thumbnail-name">لم يتم اختيار صورة</span>
+                </div>
+                <button type="submit" class="btn-primary">إنشاء القائمة</button>
+                <div id="create-playlist-error" class="auth-error"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- مودال عرض قائمة تشغيل -->
+    <div id="playlist-view-modal" class="modal" style="display:none;">
+        <div class="modal-content glass-effect playlist-view-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="playlist-view-title">عنوان القائمة</h2>
+            <div id="playlist-videos-container" class="bookshelf"></div>
+        </div>
+    </div>
+
+    <!-- مودال القناة -->
+    <div id="channel-modal" class="modal" style="display:none;">
+        <div class="modal-content glass-effect" style="max-width:900px;">
+            <span class="close-modal">&times;</span>
+            <div class="channel-header">
+                <h2 id="channel-username">قناة المستخدم</h2>
+                <p>المشتركون: <span id="sub-count">0</span></p>
+                <button id="subscribe-btn" class="btn-primary">اشتراك</button>
+            </div>
+            <div id="channel-contents" class="bookshelf"></div>
+        </div>
+    </div>
+
+    <!-- مودال قارئ PDF -->
+    <div id="reader-modal" class="modal" style="display:none;">
+        <div class="modal-content reader-content glass-effect">
+            <span class="close-modal">&times;</span>
+            <div class="reader-header">
+                <h2 id="reader-title">عنوان الكتاب</h2>
+                <div class="reader-controls">
+                    <button id="dark-mode-btn" class="btn-icon" title="الوضع الليلي"><i class="fas fa-moon"></i></button>
+                    <button id="search-pdf-btn" class="btn-icon" title="بحث"><i class="fas fa-search"></i></button>
+                    <button id="fullscreen-btn" class="btn-icon" title="ملء الشاشة"><i class="fas fa-expand"></i></button>
+                    <button id="zoom-out-btn" class="btn-icon" title="تصغير"><i class="fas fa-search-minus"></i></button>
+                    <span id="zoom-level">100%</span>
+                    <button id="zoom-in-btn" class="btn-icon" title="تكبير"><i class="fas fa-search-plus"></i></button>
+                </div>
+            </div>
+            <div class="page-navigation">
+                <button id="prev-page-btn" class="btn-icon" title="السابق"><i class="fas fa-chevron-right"></i></button>
+                <input type="number" id="page-input" value="1" min="1" />
+                <span id="total-pages">/ 0</span>
+                <button id="next-page-btn" class="btn-icon" title="التالي"><i class="fas fa-chevron-left"></i></button>
+                <button id="bookmark-btn" class="btn-icon" title="حفظ الموقع"><i class="fas fa-bookmark"></i></button>
+            </div>
+            <div id="pdf-viewer" class="pdf-viewer"></div>
+            <div id="search-bar-pdf" class="search-bar-pdf" style="display:none;">
+                <input type="text" id="pdf-search-input" placeholder="🔍 ابحث داخل النص..." />
+                <button id="pdf-search-next" class="btn-icon"><i class="fas fa-arrow-down"></i></button>
+                <span id="pdf-search-results"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال عرض الفيديو -->
+    <div id="video-modal" class="modal" style="display:none;">
+        <div class="modal-content video-content glass-effect">
+            <span class="close-modal">&times;</span>
+            <h2 id="video-title">عنوان الفيديو</h2>
+            <div class="video-wrapper">
+                <video id="video-player" controls autoplay>
+                    المصدر غير متوفر
+                </video>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
